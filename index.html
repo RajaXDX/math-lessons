@@ -46,6 +46,9 @@
   @media (max-width:800px){
     main{flex-direction:column}
     nav{width:auto;max-height:40vh;border-inline-end:0;border-bottom:1px solid var(--line)}
+    body.reading nav{max-height:22vh}
+    header{padding:10px 14px}
+    #search{min-width:0;flex:1 1 100%}
   }
 </style>
 </head>
@@ -131,6 +134,7 @@ function open(key) {
     ${usePdfJs ? '<div class="pages"><div class="msg">جارٍ تحميل الملف…</div></div>'
                : `<iframe src="${src}" title="${name}"></iframe>`}`;
   if (usePdfJs) renderPdf(src, viewer.querySelector(".pages"));
+  document.body.classList.add("reading");
   document.title = name + " — دروس الرياضيات";
   markActive();
 }
