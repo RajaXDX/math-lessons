@@ -10,7 +10,7 @@
     --accent:#2f6fde; --accent-soft:#e8f0fd;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--ink);height:100vh;height:100dvh;display:flex;flex-direction:column}
   header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   header h1{margin:0;font-size:1.3rem}
   header .count{color:var(--muted);font-size:.9rem}
@@ -36,6 +36,11 @@
   .bar a{color:var(--accent);text-decoration:none;font-size:.9rem;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
   .bar a:hover{background:var(--accent-soft)}
   iframe{flex:1;border:0;width:100%;background:#525659}
+  .pages{flex:1;overflow-y:auto;background:#525659;padding:8px;-webkit-overflow-scrolling:touch}
+  .page{background:#fff;margin:0 auto 8px;max-width:900px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .page canvas{display:block;width:100%;height:auto}
+  .pages .msg{color:#fff;text-align:center;padding:40px 16px}
+  .pages .msg a{color:#9cc2ff}
   .empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem}
   .none{color:var(--muted);padding:12px}
   @media (max-width:800px){
@@ -123,9 +128,66 @@ function open(key) {
       <a href="${src}" target="_blank">فتح في نافذة جديدة</a>
       <a href="${src}" download>تحميل</a>
     </div>
-    <iframe src="${src}" title="${name}"></iframe>`;
+    ${usePdfJs ? '<div class="pages"><div class="msg">جارٍ تحميل الملف…</div></div>'
+               : `<iframe src="${src}" title="${name}"></iframe>`}`;
+  if (usePdfJs) renderPdf(src, viewer.querySelector(".pages"));
   document.title = name + " — دروس الرياضيات";
   markActive();
+}
+
+// الجوالات لا تعرض PDF داخل الصفحة، فنرسم الصفحات بمكتبة PDF.js
+const usePdfJs = new URLSearchParams(location.search).has("pdfjs")
+  || navigator.pdfViewerEnabled === false
+  || matchMedia("(pointer: coarse)").matches;
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
+let pdfjsLib = null, openToken = 0, currentDoc = null;
+
+async function renderPdf(src, el) {
+  const token = ++openToken;
+  try {
+    if (!pdfjsLib) {
+      pdfjsLib = await import(PDFJS + "build/pdf.min.mjs");
+      pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "build/pdf.worker.min.mjs";
+    }
+    if (currentDoc) { currentDoc.destroy(); currentDoc = null; }
+    const doc = await pdfjsLib.getDocument({
+      url: src, cMapUrl: PDFJS + "cmaps/", cMapPacked: true,
+      standardFontDataUrl: PDFJS + "standard_fonts/"
+    }).promise;
+    if (token !== openToken) { doc.destroy(); return; }
+    currentDoc = doc;
+    const vp1 = (await doc.getPage(1)).getViewport({ scale: 1 });
+    el.innerHTML = "";
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) {
+        io.unobserve(e.target);
+        drawPage(doc, +e.target.dataset.n, e.target, token).catch(() => {});
+      }
+    }, { root: el, rootMargin: "1000px 0px" });
+    for (let n = 1; n <= doc.numPages; n++) {
+      const ph = document.createElement("div");
+      ph.className = "page"; ph.dataset.n = n;
+      ph.style.aspectRatio = `${vp1.width} / ${vp1.height}`;
+      el.appendChild(ph); io.observe(ph);
+    }
+  } catch (err) {
+    console.error(err);
+    if (token === openToken) el.innerHTML =
+      `<div class="msg">تعذّر عرض الملف هنا. <a href="${src}" target="_blank">افتحه مباشرة</a></div>`;
+  }
+}
+
+async function drawPage(doc, n, ph, token) {
+  const page = await doc.getPage(n);
+  if (token !== openToken) return;
+  const base = page.getViewport({ scale: 1 });
+  ph.style.aspectRatio = `${base.width} / ${base.height}`;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const vp = page.getViewport({ scale: ph.clientWidth / base.width * dpr });
+  const c = document.createElement("canvas");
+  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  ph.appendChild(c);
+  await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
 }
 
 function markActive() {
