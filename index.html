@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دروس الرياضيات</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ee;
+    --accent:#2f6fde; --accent-soft:#e8f0fd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--ink);height:100vh;display:flex;flex-direction:column}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:1.3rem}
+  header .count{color:var(--muted);font-size:.9rem}
+  #search{margin-inline-start:auto;padding:9px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;min-width:240px}
+  #search:focus{outline:2px solid var(--accent);border-color:transparent}
+  main{flex:1;display:flex;min-height:0}
+  nav{width:330px;flex-shrink:0;overflow-y:auto;background:var(--card);border-inline-end:1px solid var(--line);padding:10px}
+  .chapter{margin-bottom:6px}
+  .chapter h2{font-size:1rem;margin:0;padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-radius:8px;user-select:none}
+  .chapter h2:hover{background:var(--bg)}
+  .chapter h2 .n{color:var(--muted);font-weight:normal;font-size:.85rem}
+  .chapter.closed ul{display:none}
+  .chapter h2::before{content:"▾";margin-inline-end:8px;color:var(--muted);transition:transform .15s}
+  .chapter.closed h2::before{transform:rotate(90deg)}
+  .chapter h2 span.t{flex:1}
+  ul{list-style:none;margin:0;padding:0 6px 6px}
+  li a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.95rem}
+  li a:hover{background:var(--bg)}
+  li a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  section#viewer{flex:1;display:flex;flex-direction:column;min-width:0}
+  .bar{padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:var(--card)}
+  .bar .title{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar a{color:var(--accent);text-decoration:none;font-size:.9rem;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+  .bar a:hover{background:var(--accent-soft)}
+  iframe{flex:1;border:0;width:100%;background:#525659}
+  .empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem}
+  .none{color:var(--muted);padding:12px}
+  @media (max-width:800px){
+    main{flex-direction:column}
+    nav{width:auto;max-height:40vh;border-inline-end:0;border-bottom:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>دروس الرياضيات</h1>
+  <span class="count" id="count"></span>
+  <input id="search" type="search" placeholder="ابحث عن درس…">
+</header>
+<main>
+  <nav id="nav"></nav>
+  <section id="viewer">
+    <div class="empty" id="empty">اختر درساً من القائمة لعرضه</div>
+  </section>
+</main>
+
+<script>
+const chapters = [
+  { title: "الباب الأول", folder: "bdf الباب الاول", files: [
+    "التهيئة","الخطوات الاربع لحل مسألة","القوى والاسس","ترتيب العمليات",
+    "المتغيرات والعبارات الجبرية","المعادلات","الخصائص","المعادلات والدوال",
+    "استراتيجية التخمين والتحقق"
+  ]},
+  { title: "الباب الثاني", folder: "الباب الثاني  pdf", files: [
+    "الاعداد الصحيحة والقيمة المطلقة","مقارنة الاعداد الصحيحة","المستوى الاحداثي",
+    "جمع الاعداد الصحيحة","طرح الاعداد الصحيحة","ضرب الاعداد الصحيحة",
+    "قسمة الاعداد الصحيحة","استراتيجية البحث عن نمط"
+  ]},
+  { title: "الباب الثالث", folder: "الباب الثالث", files: [
+    "كتابة العبارات الجبرية والمعادلات","معادلات الجمع والطرح","معادلات الضرب",
+    "المعادلات ذات خطوتين","استراتيجية الحل بالعكس","المحيط والمساحة",
+    "التمثيل البياني للدوال"
+  ]},
+  { title: "الباب الرابع", folder: "الباب الرابع bdf", files: [
+    "النسبة","المعدل","الكسور والنسب المئوية","حل التناسبات","مقياس الرسم",
+    "التحويل بين الوحدات الانجليزية","التحويل بين الوحدات المترية"
+  ]}
+];
+
+const nav = document.getElementById("nav");
+const viewer = document.getElementById("viewer");
+const search = document.getElementById("search");
+const pathOf = (folder, name) => encodeURI(folder + "/" + name + ".pdf");
+let total = 0;
+
+function render(filter = "") {
+  nav.innerHTML = "";
+  let shown = 0;
+  chapters.forEach((ch, ci) => {
+    const files = ch.files.filter(f => f.includes(filter));
+    if (!files.length) return;
+    shown += files.length;
+    const div = document.createElement("div");
+    div.className = "chapter";
+    div.innerHTML = `<h2><span class="t">${ch.title}</span><span class="n">${files.length} دروس</span></h2><ul></ul>`;
+    div.querySelector("h2").onclick = () => div.classList.toggle("closed");
+    const ul = div.querySelector("ul");
+    files.forEach(name => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "#" + encodeURIComponent(ci + "/" + name);
+      a.textContent = name;
+      a.dataset.key = ci + "/" + name;
+      li.appendChild(a); ul.appendChild(li);
+    });
+    nav.appendChild(div);
+  });
+  if (!shown) nav.innerHTML = '<div class="none">لا توجد نتائج</div>';
+  markActive();
+}
+
+function open(key) {
+  const i = key.indexOf("/");
+  const ch = chapters[+key.slice(0, i)], name = key.slice(i + 1);
+  if (!ch || !ch.files.includes(name)) return;
+  const src = pathOf(ch.folder, name);
+  viewer.innerHTML = `
+    <div class="bar">
+      <span class="title">${ch.title} — ${name}</span>
+      <a href="${src}" target="_blank">فتح في نافذة جديدة</a>
+      <a href="${src}" download>تحميل</a>
+    </div>
+    <iframe src="${src}" title="${name}"></iframe>`;
+  document.title = name + " — دروس الرياضيات";
+  markActive();
+}
+
+function markActive() {
+  const key = decodeURIComponent(location.hash.slice(1));
+  nav.querySelectorAll("a").forEach(a => a.classList.toggle("active", a.dataset.key === key));
+}
+
+chapters.forEach(c => total += c.files.length);
+document.getElementById("count").textContent = `${chapters.length} أبواب · ${total} درساً`;
+search.oninput = () => render(search.value.trim());
+window.onhashchange = () => open(decodeURIComponent(location.hash.slice(1)));
+render();
+if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+</script>
+</body>
+</html>
