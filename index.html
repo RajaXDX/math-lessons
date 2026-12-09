@@ -144,7 +144,7 @@ const usePdfJs = new URLSearchParams(location.search).has("pdfjs")
   || navigator.pdfViewerEnabled === false
   || matchMedia("(pointer: coarse)").matches;
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
-let pdfjsLib = null, openToken = 0, currentDoc = null;
+let pdfjsLib = null, pdfWorker = null, openToken = 0, currentDoc = null;
 
 async function renderPdf(src, el) {
   const token = ++openToken;
@@ -152,20 +152,21 @@ async function renderPdf(src, el) {
     if (!pdfjsLib) {
       pdfjsLib = await import(PDFJS + "build/pdf.min.mjs");
       pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "build/pdf.worker.min.mjs";
+      pdfWorker = new pdfjsLib.PDFWorker();
     }
-    if (currentDoc) { currentDoc.destroy(); currentDoc = null; }
     const doc = await pdfjsLib.getDocument({
-      url: src, cMapUrl: PDFJS + "cmaps/", cMapPacked: true,
+      url: src, worker: pdfWorker, cMapUrl: PDFJS + "cmaps/", cMapPacked: true,
       standardFontDataUrl: PDFJS + "standard_fonts/"
     }).promise;
     if (token !== openToken) { doc.destroy(); return; }
-    currentDoc = doc;
+    const old = currentDoc; currentDoc = doc;
+    if (old) old.destroy();
     const vp1 = (await doc.getPage(1)).getViewport({ scale: 1 });
     el.innerHTML = "";
     const io = new IntersectionObserver(entries => {
       for (const e of entries) if (e.isIntersecting) {
         io.unobserve(e.target);
-        drawPage(doc, +e.target.dataset.n, e.target, token).catch(() => {});
+        drawPage(doc, +e.target.dataset.n, e.target, token).catch(console.error);
       }
     }, { root: el, rootMargin: "1000px 0px" });
     for (let n = 1; n <= doc.numPages; n++) {
