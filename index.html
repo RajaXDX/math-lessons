@@ -4,208 +4,444 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دروس الرياضيات</title>
+<meta name="description" content="دروس الرياضيات للأبواب الأربعة، مع أوراق المراجعة وحلولها خطوة بخطوة.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b479d'/%3E%3Cpath d='M9 4v24M4 23h24' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M7 25 26 7' stroke='%23ffe14a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Lalezar&display=swap">
 <style>
   :root{
-    --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e3e6ee;
-    --accent:#2f6fde; --accent-soft:#e8f0fd;
+    color-scheme:light;
+    --blue:#0b479d; --blue-deep:#08357a; --red:#cf2318; --green:#1c7c36; --yellow:#ffe14a;
+    --cream:#fffbe6; --ink:#15213a; --muted:#566079; --line:#d9e0ec; --soft:#edf3fc;
+    --gutter:max(5vw,16px);
   }
-  *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--bg);color:var(--ink);height:100vh;height:100dvh;display:flex;flex-direction:column}
-  header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  header h1{margin:0;font-size:1.3rem}
-  header .count{color:var(--muted);font-size:.9rem}
-  #search{margin-inline-start:auto;padding:9px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;min-width:240px}
-  #search:focus{outline:2px solid var(--accent);border-color:transparent}
-  main{flex:1;display:flex;min-height:0}
-  nav{width:330px;flex-shrink:0;overflow-y:auto;background:var(--card);border-inline-end:1px solid var(--line);padding:10px}
-  .chapter{margin-bottom:6px}
-  .chapter h2{font-size:1rem;margin:0;padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border-radius:8px;user-select:none}
-  .chapter h2:hover{background:var(--bg)}
-  .chapter h2 .n{color:var(--muted);font-weight:normal;font-size:.85rem}
-  .chapter.closed ul{display:none}
-  .chapter h2::before{content:"▾";margin-inline-end:8px;color:var(--muted);transition:transform .15s}
-  .chapter.closed h2::before{transform:rotate(90deg)}
-  .chapter h2 span.t{flex:1}
-  ul{list-style:none;margin:0;padding:0 6px 6px}
-  li a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.95rem}
-  li a:hover{background:var(--bg)}
-  li a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
-  section#viewer{flex:1;display:flex;flex-direction:column;min-width:0}
-  .bar{padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);background:var(--card)}
-  .bar .title{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .bar a{color:var(--accent);text-decoration:none;font-size:.9rem;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
-  .bar a:hover{background:var(--accent-soft)}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-behavior:smooth;scroll-padding-top:60px}
+  body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+  h1,h2{font-family:Lalezar,"Segoe UI",Tahoma,sans-serif;font-weight:400;margin:0;line-height:1.15}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+  [hidden]{display:none!important}
+
+  /* الشريط العلوي */
+  .top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:10px var(--gutter);display:flex;align-items:center;gap:16px}
+  .top .home{flex:none;font:400 1.45rem/1 Lalezar,"Segoe UI",Tahoma,sans-serif;padding:8px 0;white-space:nowrap}
+  #search{margin-inline-start:auto;width:min(340px,100%);height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:var(--ink);font:inherit}
+  #search::placeholder{color:var(--muted)}
+
+  /* الواجهة */
+  .hero{background:var(--blue);color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;overflow:hidden}
+  .hero .say{padding:32px var(--gutter) 40px 24px}
+  .hero h1{font-size:clamp(2.4rem,5vw,3.6rem)}
+  .hero p{margin:14px 0 24px;max-width:34ch;font-size:1.1rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:22px;font-weight:700}
+  .btn.y{background:var(--yellow);color:var(--ink)}
+  .btn.y:hover{background:#fff}
+  .plane{position:relative;direction:ltr}
+  .plane svg{display:block;width:100%;height:auto}
+  .plane a{position:absolute;transform:translate(-20%,16px);background:#fff;color:var(--blue-deep);font-weight:700;border-radius:16px;padding:4px 14px;white-space:nowrap;direction:rtl}
+  .plane a:hover{background:var(--yellow)}
+
+  /* الأبواب */
+  .chapters{max-width:1240px;margin:auto;padding:48px var(--gutter) 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 56px;align-items:start}
+  .chapter{scroll-margin-top:20px}
+  .chapter h2{font-size:1.9rem;color:var(--blue)}
+  .chapter .sub{margin:2px 0 12px;color:var(--muted)}
+  ul{list-style:none;margin:0;padding:0}
+  .chapter ul{border-top:3px solid var(--blue)}
+  .chapter li{border-bottom:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 6px}
+  .row:hover{background:var(--soft)}
+  .row .t{flex:1;font-weight:500}
+  .row small{color:var(--muted);font-size:.85rem;white-space:nowrap}
+  .num{flex:none;width:62px;padding:3px 0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;font-size:.92rem;line-height:1.5;text-align:center;white-space:nowrap}
+  .num.g{background:var(--green)}
+  .num.b{background:var(--blue)}
+
+  /* المراجعات */
+  .reviews{background:var(--cream);border-top:1px solid #efe6b4;padding:48px var(--gutter) 64px}
+  .reviews .in{max-width:1240px;margin:auto}
+  .reviews h2{font-size:2.1rem;color:var(--blue)}
+  .reviews .in>p{margin:6px 0 24px;max-width:60ch}
+  .reviews ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+  .reviews li{border-top:3px solid var(--blue);padding-top:12px}
+  .reviews h3{margin:0 0 10px;font-size:1.2rem}
+  .pair{display:flex;gap:10px}
+  .pair a{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:60px;padding:8px 14px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;line-height:1.35}
+  .pair a.sol{background:var(--green)}
+  .pair a:hover{filter:brightness(1.15)}
+  .pair small{font-weight:400;font-size:.85rem}
+  .none{max-width:1240px;margin:auto;padding:56px var(--gutter);font-size:1.1rem}
+
+  /* القارئ */
+  body.reading{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  #reader{flex:1;display:flex;min-height:0}
+  #side{width:320px;flex:none;overflow-y:auto;border-inline-end:1px solid var(--line);padding:8px 10px 24px}
+  #side h2{font:700 1rem/1.4 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;color:var(--blue);padding:16px 8px 6px}
+  #side .row{min-height:44px;padding:6px 8px;gap:10px;border-radius:8px}
+  #side .num{width:52px;font-size:.82rem}
+  #side small{display:none}
+  #side .row[aria-current]{background:var(--soft);box-shadow:inset -4px 0 0 var(--blue)}
+  #side .row[aria-current] .t{font-weight:700}
+  #viewer{flex:1;display:flex;flex-direction:column}
+  .bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:8px 16px;border-bottom:1px solid var(--line)}
+  .bar .title{flex:1 1 200px;font-size:1.05rem;font-weight:700;margin:0;line-height:1.35}
+  .bar .title span{display:block;color:var(--muted);font-weight:400;font-size:.85rem}
+  .bar .acts{display:flex;gap:8px}
+  .bar .acts a,.step a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 14px;border:1px solid #b9c6dd;border-radius:10px;color:var(--blue);font-weight:500}
+  .bar .acts a:hover,.step a:hover{background:var(--soft)}
+  .seg{display:flex;border:2px solid var(--blue);border-radius:12px;overflow:hidden}
+  .seg a{min-height:40px;padding:4px 20px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--blue)}
+  .seg a[aria-current]{background:var(--blue);color:#fff}
+  .seg a.sol[aria-current]{background:var(--green)}
   iframe{flex:1;border:0;width:100%;background:#525659}
   .pages{flex:1;overflow-y:auto;background:#525659;padding:8px;-webkit-overflow-scrolling:touch}
-  .page{background:#fff;margin:0 auto 8px;max-width:900px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  .page{background:#fff;margin:0 auto 8px;max-width:900px}
   .page canvas{display:block;width:100%;height:auto}
-  .pages .msg{color:#fff;text-align:center;padding:40px 16px}
-  .pages .msg a{color:#9cc2ff}
-  .empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem}
-  .none{color:var(--muted);padding:12px}
-  @media (max-width:800px){
-    main{flex-direction:column}
-    nav{width:auto;max-height:40vh;border-inline-end:0;border-bottom:1px solid var(--line)}
-    body.reading nav{max-height:22vh}
-    header{padding:10px 14px}
-    #search{min-width:0;flex:1 1 100%}
+  .msg{color:#fff;text-align:center;padding:40px 16px}
+  .msg a{color:var(--yellow);text-decoration:underline}
+  .step{display:flex;justify-content:space-between;gap:10px;padding:8px 16px;border-top:1px solid var(--line)}
+  .step a{flex:0 1 auto}
+  .step span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  @media (max-width:960px){
+    #side,body.reading #search{display:none}
+    .reviews ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
+  @media (max-width:760px){
+    .hero{grid-template-columns:minmax(0,1fr)}
+    .hero .say{padding:20px var(--gutter) 8px}
+    .hero p{margin:10px 0 18px;font-size:1rem}
+    .plane a{font-size:.85rem;padding:3px 10px;transform:translate(-20%,11px)}
+    .chapters{grid-template-columns:minmax(0,1fr);padding-top:32px;gap:36px}
+    .reviews ul{grid-template-columns:minmax(0,1fr)}
+    .top{gap:12px;padding-block:8px}
+    .top .home{font-size:1.2rem}
+    .bar{padding:8px 12px}
+    .bar .title{flex-basis:100%}
+    .seg{flex:1}.seg a{flex:1;padding-inline:8px}
+    .step{padding:6px 12px}
+    .step a{flex:1 1 0}
+  }
+  /* الجوال بالعرض: نترك أكبر مساحة للصفحة */
+  @media (max-height:500px) and (max-width:960px){
+    body.reading .top{padding-block:0}
+    .bar{padding-block:4px}
+    .bar .title{flex:1 1 120px}
+    .bar .title span,.step{display:none}
+    .seg{flex:none}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header>
-  <h1>دروس الرياضيات</h1>
-  <span class="count" id="count"></span>
-  <input id="search" type="search" placeholder="ابحث عن درس…">
+
+<header class="top">
+  <a class="home" href="#" id="home-link">دروس الرياضيات</a>
+  <input id="search" type="search" placeholder="ابحث عن درس أو مراجعة" aria-label="ابحث عن درس أو مراجعة" autocomplete="off">
 </header>
-<main>
-  <nav id="nav"></nav>
-  <section id="viewer">
-    <div class="empty" id="empty">اختر درساً من القائمة لعرضه</div>
+
+<main id="home">
+  <section class="hero" id="hero">
+    <div class="say">
+      <h1>كل دروس الرياضيات في مكان واحد</h1>
+      <p id="summary"></p>
+      <a class="btn y" href="#reviews">المراجعات وحلولها</a>
+    </div>
+    <div class="plane">
+      <svg viewBox="0 0 700 500" aria-hidden="true">
+        <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" y="30"><path d="M40 0H0V40" fill="none" stroke="#fff" stroke-opacity=".2"/></pattern></defs>
+        <rect width="700" height="500" fill="url(#grid)"/>
+        <g stroke="#fff" stroke-width="3" fill="none"><path d="M200 500V12M0 350H688"/><path d="M191 24 200 8l9 16M676 341l16 9-16 9"/></g>
+        <path d="M-20 440 700 80" stroke="#ffe14a" stroke-width="6"/>
+        <g fill="#cf2318" stroke="#fff" stroke-width="4"><circle cx="80" cy="390" r="11"/><circle cx="240" cy="310" r="11"/><circle cx="400" cy="230" r="11"/><circle cx="560" cy="150" r="11"/></g>
+      </svg>
+      <a href="#c0" style="left:11.43%;top:78%">الباب الأول</a>
+      <a href="#c1" style="left:34.29%;top:62%">الباب الثاني</a>
+      <a href="#c2" style="left:57.14%;top:46%">الباب الثالث</a>
+      <a href="#c3" style="left:80%;top:30%">الباب الرابع</a>
+    </div>
   </section>
+  <div class="chapters" id="chapters"></div>
+  <section class="reviews" id="reviews">
+    <div class="in">
+      <h2>المراجعات</h2>
+      <p>حل ورقة الأسئلة أولاً، ثم افتح الحل وقارن إجاباتك. تحت كل سؤال في الحل خطواته.</p>
+      <ul id="review-list"></ul>
+    </div>
+  </section>
+  <p class="none" id="none" hidden>ما لقينا شيء بهذا الاسم. جرّب كلمة أقصر، مثل «معادلات».</p>
 </main>
 
+<div id="reader" hidden>
+  <nav id="side" aria-label="كل الملفات"></nav>
+  <section id="viewer"></section>
+</div>
+
 <script>
+// كل درس: [رقمه في الكتاب، العنوان، عدد الصفحات، اسم الملف إن اختلف عن العنوان]
+// لإضافة ملف جديد: ضع ملف PDF في مجلده ثم أضف سطراً هنا.
 const chapters = [
-  { title: "الباب الأول", folder: "bdf الباب الاول", files: [
-    "التهيئة","الخطوات الاربع لحل مسألة","القوى والاسس","ترتيب العمليات",
-    "المتغيرات والعبارات الجبرية","المعادلات","الخصائص","المعادلات والدوال",
-    "استراتيجية التخمين والتحقق"
+  { title: "الباب الأول", sub: "الجبر والدوال", folder: "bdf الباب الاول", lessons: [
+    [0, "التهيئة", 6],
+    [1, "الخطوات الأربع لحل المسألة", 8, "الخطوات الاربع لحل مسألة"],
+    [2, "القوى والأسس", 11, "القوى والاسس"],
+    [3, "ترتيب العمليات", 12],
+    [4, "استراتيجية التخمين والتحقق", 7],
+    [5, "المتغيرات والعبارات الجبرية", 12],
+    [6, "المعادلات", 10],
+    [7, "الخصائص", 13],
+    [8, "المعادلات والدوال", 10]
   ]},
-  { title: "الباب الثاني", folder: "الباب الثاني  pdf", files: [
-    "الاعداد الصحيحة والقيمة المطلقة","مقارنة الاعداد الصحيحة","المستوى الاحداثي",
-    "جمع الاعداد الصحيحة","طرح الاعداد الصحيحة","ضرب الاعداد الصحيحة",
-    "قسمة الاعداد الصحيحة","استراتيجية البحث عن نمط"
+  { title: "الباب الثاني", sub: "الأعداد الصحيحة", folder: "الباب الثاني  pdf", lessons: [
+    [1, "الأعداد الصحيحة والقيمة المطلقة", 14, "الاعداد الصحيحة والقيمة المطلقة"],
+    [2, "مقارنة الأعداد الصحيحة وترتيبها", 11, "مقارنة الاعداد الصحيحة"],
+    [3, "المستوى الإحداثي", 11, "المستوى الاحداثي"],
+    [4, "جمع الأعداد الصحيحة", 12, "جمع الاعداد الصحيحة"],
+    [5, "طرح الأعداد الصحيحة", 10, "طرح الاعداد الصحيحة"],
+    [6, "ضرب الأعداد الصحيحة", 9, "ضرب الاعداد الصحيحة"],
+    [7, "استراتيجية البحث عن نمط", 9],
+    [8, "قسمة الأعداد الصحيحة", 11, "قسمة الاعداد الصحيحة"]
   ]},
-  { title: "الباب الثالث", folder: "الباب الثالث", files: [
-    "كتابة العبارات الجبرية والمعادلات","معادلات الجمع والطرح","معادلات الضرب",
-    "المعادلات ذات خطوتين","استراتيجية الحل بالعكس","المحيط والمساحة",
-    "التمثيل البياني للدوال"
+  { title: "الباب الثالث", sub: "المعادلات الخطية والدوال", folder: "الباب الثالث", lessons: [
+    [1, "كتابة العبارات الجبرية والمعادلات", 13],
+    [2, "معادلات الجمع والطرح", 10],
+    [3, "معادلات الضرب", 8],
+    [4, "استراتيجية الحل عكسيًا", 8, "استراتيجية الحل بالعكس"],
+    [5, "المعادلات ذات الخطوتين", 12, "المعادلات ذات خطوتين"],
+    [6, "المحيط والمساحة", 12],
+    [7, "التمثيل البياني للدوال", 12]
   ]},
-  { title: "الباب الرابع", folder: "الباب الرابع bdf", files: [
-    "النسبة","المعدل","الكسور والنسب المئوية","حل التناسبات","مقياس الرسم",
-    "التحويل بين الوحدات الانجليزية","التحويل بين الوحدات المترية"
+  { title: "الباب الرابع", sub: "النسبة والتناسب", folder: "الباب الرابع bdf", lessons: [
+    [1, "النسبة", 11],
+    [2, "المعدل", 12],
+    [3, "التحويل بين الوحدات الإنجليزية", 11, "التحويل بين الوحدات الانجليزية"],
+    [4, "التحويل بين الوحدات المترية", 8],
+    [5, "حل التناسبات", 9],
+    [7, "مقياس الرسم", 10],
+    [8, "الكسور والنسب المئوية", 13]
   ]}
 ];
+// كل مراجعة: [اسم الملف، صفحات الأسئلة، صفحات الحل]
+const reviews = [["مراجعة",3,7],["مراجعة2",2,6],["مراجعة3",3,8],["مراجعة4",3,7],["مراجعة5",2,7],["مراجعة6",2,4]];
+const Q_FOLDER = "اسئلة للمراجعه", S_FOLDER = "نماذج محلولة";
 
-const nav = document.getElementById("nav");
-const viewer = document.getElementById("viewer");
-const search = document.getElementById("search");
-const pathOf = (folder, name) => encodeURI(folder + "/" + name + ".pdf");
-let total = 0;
+const $ = id => document.getElementById(id);
+const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const count = (n, one, two, few, many) =>
+  n === 1 ? one : n === 2 ? two : ar(n) + " " + (n <= 10 ? few : many);
+const pagesText = n => count(n, "صفحة واحدة", "صفحتان", "صفحات", "صفحة");
+// توحيد الكتابة حتى يجد البحث «الأعداد» و«الاعداد» معاً
+const norm = s => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+  .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, " ").trim().toLowerCase();
 
-function render(filter = "") {
-  nav.innerHTML = "";
-  let shown = 0;
-  chapters.forEach((ch, ci) => {
-    const files = ch.files.filter(f => f.includes(filter));
-    if (!files.length) return;
-    shown += files.length;
-    const div = document.createElement("div");
-    div.className = "chapter";
-    div.innerHTML = `<h2><span class="t">${ch.title}</span><span class="n">${files.length} دروس</span></h2><ul></ul>`;
-    div.querySelector("h2").onclick = () => div.classList.toggle("closed");
-    const ul = div.querySelector("ul");
-    files.forEach(name => {
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = "#" + encodeURIComponent(ci + "/" + name);
-      a.textContent = name;
-      a.dataset.key = ci + "/" + name;
-      li.appendChild(a); ul.appendChild(li);
-    });
-    nav.appendChild(div);
-  });
-  if (!shown) nav.innerHTML = '<div class="none">لا توجد نتائج</div>';
-  markActive();
+// قائمة موحدة بكل الملفات. المفتاح هو ما يظهر بعد # في الرابط.
+const items = new Map();
+const sequences = { lessons: [], q: [], s: [] };
+function add(seq, item) {
+  item.src = encodeURI(item.path);
+  item.href = "#" + encodeURIComponent(item.key);
+  items.set(item.key, item); sequences[seq].push(item); item.seq = sequences[seq];
+}
+chapters.forEach((ch, ci) => ch.lessons.forEach(([no, title, pages, file = title]) => add("lessons", {
+  key: ci + "/" + file, title, pages, ci, path: `${ch.folder}/${file}.pdf`,
+  context: ch.title + (no ? `، الدرس ${ar(ci + 1)}-${ar(no)}` : ""),
+  badge: no ? `${ar(ci + 1)} - ${ar(no)}` : "تهيئة",
+  tone: !no ? "b" : title.startsWith("استراتيجية") ? "g" : "",
+  words: norm(`${title} ${file} ${ch.title} ${ch.sub} ${ci + 1}-${no}`)
+})));
+reviews.forEach(([file, qp, sp], i) => {
+  const n = i + 1, words = norm(`مراجعة ${n} مراجعات أسئلة حل حلول نموذج محلول`);
+  add("q", { key: "review/" + n, n, title: "مراجعة " + ar(n), context: "ورقة الأسئلة", pages: qp, path: `${Q_FOLDER}/${file}.pdf`, words });
+  add("s", { key: "solved/" + n, n, title: "مراجعة " + ar(n), context: "الحل خطوة بخطوة", pages: sp, path: `${S_FOLDER}/${file} - محلول.pdf`, words });
+});
+
+const row = (it, current) => `<li><a class="row" href="${it.href}"${current ? ' aria-current="page"' : ""}>
+  <span class="num ${it.tone}">${it.badge}</span><span class="t">${it.title}</span><small>${pagesText(it.pages)}</small></a></li>`;
+
+let current = null;
+
+function renderLists() {
+  const q = norm($("search").value);
+  const hit = it => q.split(" ").every(w => it.words.includes(w));
+  const groups = chapters.map((ch, ci) => ({ ch, ci, list: sequences.lessons.filter(it => it.ci === ci && hit(it)) })).filter(g => g.list.length);
+  const revs = sequences.q.filter(hit);
+
+  $("chapters").innerHTML = groups.map(g => `<section class="chapter" id="c${g.ci}"><h2>${g.ch.title}</h2>
+    <p class="sub">${g.ch.sub}</p><ul>${g.list.map(it => row(it)).join("")}</ul></section>`).join("");
+  $("review-list").innerHTML = revs.map(it => {
+    const s = items.get("solved/" + it.n);
+    return `<li><h3>${it.title}</h3><div class="pair">
+      <a href="${it.href}">الأسئلة<small>${pagesText(it.pages)}</small></a>
+      <a class="sol" href="${s.href}">الحل<small>${pagesText(s.pages)}</small></a></div></li>`;
+  }).join("");
+  $("hero").hidden = !!q;
+  $("chapters").hidden = !groups.length;
+  $("reviews").hidden = !revs.length;
+  $("none").hidden = !!(groups.length || revs.length);
+
+  const here = it => current && (it === current || (it.n && it.n === current.n));
+  $("side").innerHTML = groups.map(g => `<h2>${g.ch.title}: ${g.ch.sub}</h2><ul>${g.list.map(it => row(it, here(it))).join("")}</ul>`).join("")
+    + (revs.length ? `<h2>المراجعات</h2><ul>${revs.map(it => row({ ...it, badge: ar(it.n), tone: "b" }, here(it))).join("")}</ul>` : "")
+    + (groups.length || revs.length ? "" : `<p>لا توجد نتائج</p>`);
 }
 
-function open(key) {
-  const i = key.indexOf("/");
-  const ch = chapters[+key.slice(0, i)], name = key.slice(i + 1);
-  if (!ch || !ch.files.includes(name)) return;
-  const src = pathOf(ch.folder, name);
-  viewer.innerHTML = `
+function openItem(it) {
+  closePdf();
+  current = it;
+  const i = it.seq.indexOf(it), prev = it.seq[i - 1], next = it.seq[i + 1];
+  const seg = it.n ? `<div class="seg">
+      <a href="${items.get("review/" + it.n).href}"${it.seq === sequences.q ? ' aria-current="page"' : ""}>الأسئلة</a>
+      <a class="sol" href="${items.get("solved/" + it.n).href}"${it.seq === sequences.s ? ' aria-current="page"' : ""}>الحل</a></div>` : "";
+  $("viewer").innerHTML = `
     <div class="bar">
-      <span class="title">${ch.title} — ${name}</span>
-      <a href="${src}" target="_blank">فتح في نافذة جديدة</a>
-      <a href="${src}" download>تحميل</a>
+      <h1 class="title" style="font-family:inherit">${it.title}<span>${it.context}</span></h1>
+      ${seg}
+      <div class="acts"><a href="${it.src}" target="_blank" rel="noopener">فتح الملف</a><a href="${it.src}" download>تحميل</a></div>
     </div>
-    ${usePdfJs ? '<div class="pages"><div class="msg">جارٍ تحميل الملف…</div></div>'
-               : `<iframe src="${src}" title="${name}"></iframe>`}`;
-  if (usePdfJs) renderPdf(src, viewer.querySelector(".pages"));
+    ${usePdfJs ? '<div class="pages" tabindex="0"><p class="msg">جارٍ تحميل الملف…</p></div>' : `<iframe src="${it.src}#navpanes=0" title="${it.title}"></iframe>`}
+    <div class="step">
+      ${prev ? `<a href="${prev.href}" aria-label="السابق: ${prev.title}"><span>→ ${prev.title}</span></a>` : "<i></i>"}
+      ${next ? `<a href="${next.href}" aria-label="التالي: ${next.title}"><span>${next.title} ←</span></a>` : "<i></i>"}
+    </div>`;
   document.body.classList.add("reading");
-  document.title = name + " — دروس الرياضيات";
-  markActive();
+  $("home").hidden = true; $("reader").hidden = false;
+  $("home-link").textContent = "→ كل الدروس";
+  document.title = `${it.title} | دروس الرياضيات`;
+  renderLists();
+  const mark = $("side").querySelector("[aria-current]");
+  if (mark) mark.scrollIntoView({ block: "nearest" });
+  if (usePdfJs) renderPdf(it.src, $("viewer").querySelector(".pages"));
 }
 
-// الجوالات لا تعرض PDF داخل الصفحة، فنرسم الصفحات بمكتبة PDF.js
+let homeScroll = 0;
+function showHome(section) {
+  const wasReading = !!current;
+  current = null; closePdf();
+  $("viewer").innerHTML = "";
+  document.body.classList.remove("reading");
+  $("home").hidden = false; $("reader").hidden = true;
+  $("home-link").textContent = "دروس الرياضيات";
+  document.title = "دروس الرياضيات";
+  renderLists();
+  const el = section && $(section);
+  if (el) el.scrollIntoView();
+  else if (wasReading) scrollTo({ top: homeScroll, behavior: "instant" });
+}
+
+function route() {
+  let key = location.hash.slice(1);
+  try { key = decodeURIComponent(key); } catch {}
+  const it = items.get(key);
+  if (it) { if (!current) homeScroll = scrollY; openItem(it); }
+  else showHome(/^(c\d|reviews)$/.test(key) ? key : "");
+}
+
+// الجوالات والآيباد لا تعرض PDF كاملاً داخل الصفحة، فنرسم الصفحات بمكتبة PDF.js
 const usePdfJs = new URLSearchParams(location.search).has("pdfjs")
   || navigator.pdfViewerEnabled === false
-  || matchMedia("(pointer: coarse)").matches;
-const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/";
-let pdfjsLib = null, pdfWorker = null, openToken = 0, currentDoc = null;
+  || matchMedia("(pointer: coarse)").matches
+  || /Android|iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)); // الآيباد يعرّف نفسه كـ Mac
+// المكتبة محفوظة في مجلد pdfjs. النسخة 3.11 (legacy) هي الأحدث التي تعمل على iOS 15.
+const PDFJS_CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/"; // خطوط احتياطية لا تُطلب إلا عند الحاجة
+let pdfLib = null, pdfWorker = null, openToken = 0, openPdf = null;
+
+function loadPdfJs() {
+  if (!pdfLib) pdfLib = new Promise((resolve, reject) => {
+    const tag = document.createElement("script");
+    tag.src = "pdfjs/pdf.min.js";
+    tag.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdfjs/pdf.worker.min.js";
+      pdfWorker = new window.pdfjsLib.PDFWorker();
+      resolve(window.pdfjsLib);
+    };
+    tag.onerror = () => { tag.remove(); pdfLib = null; reject(new Error("pdf.js failed to load")); };
+    document.head.appendChild(tag);
+  });
+  return pdfLib;
+}
+
+// سفاري يحدد ذاكرة الرسم، فنفرّغ الصفحات البعيدة عن الشاشة والملف السابق أولاً بأول
+function clearPage(ph) {
+  const job = ph.job;
+  ph.job = null;
+  if (job && job.task) job.task.cancel();
+  ph.querySelectorAll("canvas").forEach(c => { c.width = c.height = 0; c.remove(); });
+}
+function closePdf() {
+  openToken++;
+  if (!openPdf) return;
+  openPdf.io.disconnect();
+  openPdf.pages.forEach(clearPage);
+  openPdf.doc.destroy();
+  openPdf = null;
+}
 
 async function renderPdf(src, el) {
-  const token = ++openToken;
+  const token = openToken;
   try {
-    if (!pdfjsLib) {
-      pdfjsLib = await import(PDFJS + "build/pdf.min.mjs");
-      pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "build/pdf.worker.min.mjs";
-      pdfWorker = new pdfjsLib.PDFWorker();
-    }
-    const doc = await pdfjsLib.getDocument({
-      url: src, worker: pdfWorker, cMapUrl: PDFJS + "cmaps/", cMapPacked: true,
-      standardFontDataUrl: PDFJS + "standard_fonts/"
+    const lib = await loadPdfJs();
+    if (token !== openToken) return;
+    const doc = await lib.getDocument({
+      url: src, worker: pdfWorker, cMapUrl: PDFJS_CDN + "cmaps/", cMapPacked: true,
+      standardFontDataUrl: PDFJS_CDN + "standard_fonts/",
+      isEvalSupported: false,
+      disableFontFace: true // بدونه تتكسّر الحروف العربية في أوراق المراجعة وحلولها
     }).promise;
     if (token !== openToken) { doc.destroy(); return; }
-    const old = currentDoc; currentDoc = doc;
-    if (old) old.destroy();
-    const vp1 = (await doc.getPage(1)).getViewport({ scale: 1 });
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) drawPage(doc, e.target);
+      else clearPage(e.target);
+    }), { root: el, rootMargin: "1200px 0px" });
+    openPdf = { doc, io, pages: [] };
+    const first = (await doc.getPage(1)).getViewport({ scale: 1 });
+    if (token !== openToken) return;
     el.innerHTML = "";
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) {
-        io.unobserve(e.target);
-        drawPage(doc, +e.target.dataset.n, e.target, token).catch(console.error);
-      }
-    }, { root: el, rootMargin: "1000px 0px" });
     for (let n = 1; n <= doc.numPages; n++) {
       const ph = document.createElement("div");
       ph.className = "page"; ph.dataset.n = n;
-      ph.style.aspectRatio = `${vp1.width} / ${vp1.height}`;
-      el.appendChild(ph); io.observe(ph);
+      ph.style.aspectRatio = `${first.width} / ${first.height}`;
+      el.appendChild(ph); openPdf.pages.push(ph); io.observe(ph);
     }
   } catch (err) {
+    if (token !== openToken) return;
     console.error(err);
-    if (token === openToken) el.innerHTML =
-      `<div class="msg">تعذّر عرض الملف هنا. <a href="${src}" target="_blank">افتحه مباشرة</a></div>`;
+    el.innerHTML = `<p class="msg">تعذّر عرض الملف هنا. <a href="${src}" target="_blank" rel="noopener">افتحه مباشرة</a></p>`;
   }
 }
 
-async function drawPage(doc, n, ph, token) {
-  const page = await doc.getPage(n);
-  if (token !== openToken) return;
-  const base = page.getViewport({ scale: 1 });
-  ph.style.aspectRatio = `${base.width} / ${base.height}`;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  const vp = page.getViewport({ scale: ph.clientWidth / base.width * dpr });
-  const c = document.createElement("canvas");
-  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
-  ph.appendChild(c);
-  await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+async function drawPage(doc, ph) {
+  if (ph.job) return;
+  const job = ph.job = {};
+  try {
+    const page = await doc.getPage(+ph.dataset.n);
+    if (ph.job !== job) return;
+    const base = page.getViewport({ scale: 1 });
+    ph.style.aspectRatio = `${base.width} / ${base.height}`;
+    // عرض 1400 بكسل على الأقل حتى يبقى الخط واضحاً عند التكبير بالأصابع
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const vp = page.getViewport({ scale: Math.max(ph.clientWidth * dpr, 1400) / base.width });
+    const c = document.createElement("canvas");
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    ph.appendChild(c);
+    job.task = page.render({ canvasContext: c.getContext("2d"), viewport: vp });
+    await job.task.promise;
+    job.done = true;
+  } catch (err) {
+    if (ph.job === job) console.error(err); // الإلغاء عند الابتعاد عن الصفحة ليس خطأ
+  }
 }
 
-function markActive() {
-  const key = decodeURIComponent(location.hash.slice(1));
-  nav.querySelectorAll("a").forEach(a => a.classList.toggle("active", a.dataset.key === key));
-}
-
-chapters.forEach(c => total += c.files.length);
-document.getElementById("count").textContent = `${chapters.length} أبواب · ${total} درساً`;
-search.oninput = () => render(search.value.trim());
-window.onhashchange = () => open(decodeURIComponent(location.hash.slice(1)));
-render();
-if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+$("summary").textContent = `${count(sequences.lessons.length, "درس", "درسان", "دروس", "درساً")} في ${ar(chapters.length)} أبواب مرتبة مثل الكتاب، و${count(reviews.length, "مراجعة", "مراجعتان", "مراجعات", "مراجعة")} مع حلولها خطوة بخطوة.`;
+$("search").oninput = renderLists;
+$("home-link").onclick = () => {
+  if (current) return; // من القارئ: يرجع لنفس المكان في القائمة
+  $("search").value = ""; renderLists(); scrollTo(0, 0);
+};
+window.onhashchange = route;
+route();
 </script>
 </body>
 </html>
